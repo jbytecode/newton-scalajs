@@ -1,4 +1,4 @@
-val scala3Version = "3.8.2"
+val scala3Version = "3.10.1"
 
 lazy val root = project
   .in(file("."))
@@ -12,7 +12,7 @@ lazy val root = project
     scalaJSUseMainModuleInitializer := true,
 
     libraryDependencies ++= Seq(
-      "org.scala-js"  %%% "scalajs-dom" % "2.8.1",
-      "org.scalameta" %%% "munit"       % "1.0.0" % Test
+      "org.scala-js"  %% "scalajs-dom" % "2.8.1",
+      "org.scalameta" %% "munit"       % "1.0.0" % Test
     )
   )

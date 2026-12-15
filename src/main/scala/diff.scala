@@ -6,11 +6,9 @@ type Vect = Array[Double]
 type Matrix = Array[Array[Double]]
 
 def gradient(f: TwoVarFuncDef, x: Vect, h: Double = 1e-6): Vect = 
-    val dirx1 = Array(x(0) + h, x(1))
-    val dirx2 = Array(x(0), x(1) + h)
-    val fval = f(x)
-    val df1 = (f(dirx1) - fval) / h
-    val df2 = (f(dirx2) - fval) / h
+    // Central differences: truncation error O(h^2) instead of O(h)
+    val df1 = (f(Array(x(0) + h, x(1))) - f(Array(x(0) - h, x(1)))) / (2 * h)
+    val df2 = (f(Array(x(0), x(1) + h)) - f(Array(x(0), x(1) - h))) / (2 * h)
     Array(df1, df2)
 
 def det(a: Matrix): Double = 
@@ -33,14 +31,14 @@ def matVecMul(a: Matrix, v: Vect): Vect =
 def vecSub(v1: Vect, v2: Vect): Vect = 
     Array(v1(0) - v2(0), v1(1) - v2(1))
 
-def hessian(f: TwoVarFuncDef, x: Vect, h: Double = 1e-6): Matrix = 
-    val dirx1 = Array(x(0) + h, x(1))
-    val dirx2 = Array(x(0), x(1) + h)
-    val dirx12 = Array(x(0) + h, x(1) + h)
+def hessian(f: TwoVarFuncDef, x: Vect, h: Double = 1e-4): Matrix = 
+    // h is larger than for the gradient: second differences divide by h^2,
+    // so h = 1e-6 amplifies round-off error by ~1e12.
+    def fx(d1: Double, d2: Double): Double = f(Array(x(0) + d1, x(1) + d2))
     val fval = f(x)
-    val d2f11 = (f(dirx1) - 2 * fval + f(Array(x(0) - h, x(1)))) / (h * h)
-    val d2f22 = (f(dirx2) - 2 * fval + f(Array(x(0), x(1) - h))) / (h * h)
-    val d2f12 = (f(dirx12) - f(dirx1) - f(dirx2) + fval) / (h * h)
+    val d2f11 = (fx(h, 0) - 2 * fval + fx(-h, 0)) / (h * h)
+    val d2f22 = (fx(0, h) - 2 * fval + fx(0, -h)) / (h * h)
+    val d2f12 = (fx(h, h) - fx(h, -h) - fx(-h, h) + fx(-h, -h)) / (4 * h * h)
     Array(
         Array(d2f11, d2f12),
         Array(d2f12, d2f22)
